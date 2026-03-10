@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Enhance Resume{% endblock %}
+
+{% block content %}
+    <!-- Header -->
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Enhance Your Resume</h2>
+            <p class="text-gray-500">Fine-tune the AI-generated content for perfection</p>
+        </div>
+        <a href="{% url 'preview' resume.pk %}" class="px-4 py-2 text-gray-600 hover:text-primary rounded-lg hover:bg-gray-50 transition-all">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Preview
+        </a>
+    </div>
+
+    <!-- Editor Card -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-primary/5 to-accent/5 border-b border-gray-100 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-edit text-primary"></i>
+                <span class="font-medium">JSON Editor</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-gray-400">Format: JSON</span>
+            </div>
+        </div>
+
+        <form method="post" class="p-6">
+            {% csrf_token %}
+            <div class="mb-4">
+                <textarea
+                    name="json_data"
+                    rows="30"
+                    class="w-full p-4 border rounded-xl font-mono text-sm focus:ring-2 focus:ring-primary focus:border-primary transition-all bg-gray-50"
+                >{{ json_string }}</textarea>
+            </div>
+
+            <!-- Validation Tips -->
+            <div class="bg-blue-50 rounded-lg p-4 mb-6">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-info-circle text-blue-500 mt-0.5"></i>
+                    <div>
+                        <p class="font-medium text-blue-800 mb-1">Editing Tips</p>
+                        <ul class="text-blue-700 text-sm space-y-1">
+                            <li>• Ensure valid JSON format (use double quotes)</li>
+                            <li>• Keep achievements quantifiable</li>
+                            <li>• Maintain ATS-friendly keywords</li>
+                            <li>• Don't remove required fields</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center justify-end gap-4">
+                <a href="{% url 'preview' resume.pk %}" class="px-6 py-3 border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition-all">
+                    Cancel
+                </a>
+                <button type="submit"
+                    class="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-8 py-3 rounded-lg font-semibold transition-all shadow-md hover:shadow-lg">
+                    <i class="fas fa-save"></i>
+                    Apply Enhancements
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Create New Resume{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <h2 class="text-3xl font-bold text-gray-800 mb-2">Create ATS-Optimized Resume</h2>
+        <p class="text-gray-500">Our AI will analyze both documents and generate a tailored resume and cover letter</p>
+    </div>
+    
+    <!-- Progress Steps -->
+    <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center flex-1">
+            <div class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center font-bold">1</div>
+            <div class="flex-1 h-1 mx-4 bg-primary"></div>
+        </div>
+        <div class="flex items-center flex-1">
+            <div class="w-10 h-10 bg-gray-200 text-gray-400 rounded-full flex items-center justify-center font-bold">2</div>
+            <div class="flex-1 h-1 mx-4 bg-gray-200"></div>
+        </div>
+        <div class="flex items-center flex-1">
+            <div class="w-10 h-10 bg-gray-200 text-gray-400 rounded-full flex items-center justify-center font-bold">3</div>
+        </div>
+    </div>
+    
+    <!-- Main Form -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+        <div class="px-8 py-6 bg-gradient-to-r from-primary/5 to-accent/5 border-b border-gray-100">
+            <h3 class="text-lg font-semibold text-gray-800">Enter Your Information</h3>
+            <p class="text-sm text-gray-500">Paste your CV and the job description below</p>
+        </div>
+        
+        <form method="post" class="p-8">
+            {% csrf_token %}
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- CV Section -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-file-alt text-primary"></i>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-800">Your Current CV</label>
+                            <p class="text-xs text-gray-400">Paste your full CV content</p>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <textarea 
+                            name="cv_text"
+                            rows="18"
+                            placeholder="Paste your CV here..."
+                            class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-primary focus:border-primary transition-all resize-none"
+                            required
+                        ></textarea>
+                        <div class="absolute bottom-4 right-4 text-xs text-gray-400">
+                            <i class="far fa-keyboard mr-1"></i> Minimum 100 characters
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-50 rounded-lg p-4 text-sm">
+                        <div class="flex items-start gap-3">
+                            <i class="fas fa-info-circle text-blue-500 mt-0.5"></i>
+                            <div>
+                                <p class="font-medium text-blue-800 mb-1">CV Tips</p>
+                                <ul class="text-blue-700 text-xs space-y-1">
+                                    <li>• Include your complete work history</li>
+                                    <li>• Add education and certifications</li>
+                                    <li>• List technical skills and tools</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- JD Section -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-briefcase text-accent"></i>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-800">Job Description</label>
+                            <p class="text-xs text-gray-400">Paste the complete job description</p>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <textarea 
+                            name="jd_text"
+                            rows="18"
+                            placeholder="Paste the job description here..."
+                            class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-primary focus:border-primary transition-all resize-none"
+                            required
+                        ></textarea>
+                        <div class="absolute bottom-4 right-4 text-xs text-gray-400">
+                            <i class="far fa-keyboard mr-1"></i> Paste entire JD
+                        </div>
+                    </div>
+                    
+                    <div class="bg-accent/5 rounded-lg p-4 text-sm">
+                        <div class="flex items-start gap-3">
+                            <i class="fas fa-magic text-accent mt-0.5"></i>
+                            <div>
+                                <p class="font-medium text-accent-dark mb-1">What our AI will do</p>
+                                <ul class="text-gray-600 text-xs space-y-1">
+                                    <li>• Extract and match keywords</li>
+                                    <li>• Optimize for ATS systems</li>
+                                    <li>• Enhance achievements</li>
+                                    <li>• Generate tailored cover letter</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Features Preview -->
+            <div class="mt-8 p-6 bg-gray-50 rounded-xl border border-gray-100">
+                <div class="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                        <i class="fas fa-check-circle text-primary text-xl mb-2"></i>
+                        <p class="text-xs font-medium text-gray-600">ATS Optimized</p>
+                    </div>
+                    <div>
+                        <i class="fas fa-chart-line text-accent text-xl mb-2"></i>
+                        <p class="text-xs font-medium text-gray-600">Keyword Matched</p>
+                    </div>
+                    <div>
+                        <i class="fas fa-star text-highlight text-xl mb-2"></i>
+                        <p class="text-xs font-medium text-gray-600">Impact Enhanced</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Submit Button -->
+            <div class="mt-8 flex justify-end">
+                <button type="submit"
+                    class="inline-flex items-center gap-3 bg-primary hover:bg-primary-dark text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all transform hover:scale-105 shadow-lg hover:shadow-xl">
+                    <i class="fas fa-magic"></i>
+                    Generate Optimized Resume
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

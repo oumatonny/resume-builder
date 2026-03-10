@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+        <!-- Welcome Section -->
+    <div class="mb-8">
+        <h2 class="text-3xl font-bold text-gray-800 mb-2">Welcome back, {{ user.username }}!</h2>
+        <p class="text-gray-500">Manage your resumes and track your job applications</p>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-all">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 mb-1">Total Resumes</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ resumes.count }}</p>
+                </div>
+                <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-file-alt text-2xl text-primary"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-all">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 mb-1">This Month</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ resumes_this_month }}</p>
+                </div>
+                <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-calendar-alt text-2xl text-accent"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-all">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 mb-1">With Cover Letters</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ resumes_with_cover }}</p>
+                </div>
+                <div class="w-12 h-12 bg-highlight/10 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-envelope text-2xl text-highlight"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <a href="{% url 'upload' %}" class="group relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 p-6 hover:shadow-md transition-all">
+                <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5 group-hover:from-primary/10 group-hover:to-accent/10 transition-all"></div>
+                <div class="relative">
+                    <i class="fas fa-plus-circle text-3xl text-primary mb-3"></i>
+                    <h4 class="font-semibold text-gray-800 mb-1">Create New Resume</h4>
+                    <p class="text-sm text-gray-500">Start from scratch with AI assistance</p>
+                </div>
+            </a>
+            
+            <div class="relative overflow-hidden rounded-xl bg-gray-50 p-6">
+                <i class="fas fa-upload text-3xl text-gray-400 mb-3"></i>
+                <h4 class="font-semibold text-gray-800 mb-1">Import Existing</h4>
+                <p class="text-sm text-gray-500">Upload and optimize your current resume</p>
+            </div>
+            
+            <div class="relative overflow-hidden rounded-xl bg-gray-50 p-6">
+                <i class="fas fa-magic text-3xl text-gray-400 mb-3"></i>
+                <h4 class="font-semibold text-gray-800 mb-1">AI Enhancement</h4>
+                <p class="text-sm text-gray-500">Improve any resume with AI</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Resumes List -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+            <h3 class="text-lg font-semibold text-gray-800">Your Resumes</h3>
+            <div class="flex gap-2">
+                <button class="px-3 py-1 text-sm text-gray-500 hover:text-primary transition-colors">All</button>
+                <button class="px-3 py-1 text-sm text-gray-500 hover:text-primary transition-colors">Drafts</button>
+                <button class="px-3 py-1 text-sm text-gray-500 hover:text-primary transition-colors">Completed</button>
+            </div>
+        </div>
+        
+        {% if resumes %}
+            <div class="divide-y divide-gray-100">
+                {% for r in resumes %}
+                <div class="px-6 py-4 hover:bg-gray-50 transition-colors group">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4 flex-1">
+                            <div class="w-10 h-10 bg-gradient-to-br from-primary/20 to-accent/20 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-file-pdf text-primary"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-1">
+                                    <h4 class="font-semibold text-gray-800">{{ r.job_title|default:"Untitled Resume" }}</h4>
+                                    {% if r.status == "draft" %}
+                                        <span class="px-2 py-0.5 bg-yellow-100 text-yellow-700 text-xs rounded-full">Draft</span>
+                                    {% else %}
+                                        <span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded-full">Generated</span>
+                                    {% endif %}
+                                </div>
+                                <div class="flex items-center gap-4 text-sm text-gray-500">
+                                    <span><i class="far fa-calendar mr-1"></i>{{ r.created_at|date:"M d, Y" }}</span>
+                                    {% if r.has_cover_letter %}
+                                        <span><i class="far fa-file-alt mr-1"></i>Has Cover Letter</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href="{% url 'preview' r.pk %}" class="p-2 text-gray-400 hover:text-primary rounded-lg hover:bg-white transition-all" title="Preview">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'enhance' r.pk %}" class="p-2 text-gray-400 hover:text-primary rounded-lg hover:bg-white transition-all" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <div class="relative" x-data="{ open: false }">
+                                <button @click="open = !open" class="p-2 text-gray-400 hover:text-primary rounded-lg hover:bg-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-10">
+                                    <a href="{% url 'download_docx' r.pk %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/5 hover:text-primary transition-colors">
+                                        <i class="fas fa-file-word mr-2"></i>Word Document
+                                    </a>
+                                    <a href="{% url 'download_pdf' r.pk %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/5 hover:text-primary transition-colors">
+                                        <i class="fas fa-file-pdf mr-2"></i>PDF Document
+                                    </a>
+                                    {% if r.has_cover_letter %}
+                                    <a href="{% url 'download_cover_docx' r.pk %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/5 hover:text-primary transition-colors">
+                                        <i class="fas fa-file-alt mr-2"></i>Cover Letter
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="px-6 py-16 text-center">
+                <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-file-alt text-3xl text-gray-400"></i>
+                </div>
+                <h4 class="text-lg font-semibold text-gray-800 mb-2">No resumes yet</h4>
+                <p class="text-gray-500 mb-6">Create your first AI-optimized resume to get started</p>
+                <a href="{% url 'upload' %}" class="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-md hover:shadow-lg">
+                    <i class="fas fa-plus-circle"></i>
+                    Create Your First Resume
+                </a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+{% endblock %}

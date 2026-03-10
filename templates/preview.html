@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Preview Resume{% endblock %}
+
+{% block content %}
+
+<div class="max-w-5xl mx-auto">
+    <!-- Action Bar -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-primary transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+            </a>
+            <span class="text-gray-300">|</span>
+            <span class="text-sm text-gray-500">
+                <i class="far fa-clock mr-1"></i>Last updated: {{ resume.updated_at|date:"M d, Y H:i" }}
+            </span>
+        </div>
+        
+        <div class="flex items-center gap-2">
+            <a href="{% url 'enhance' resume.pk %}" class="px-4 py-2 text-gray-600 hover:text-primary rounded-lg hover:bg-gray-50 transition-all">
+                <i class="fas fa-edit mr-2"></i>Edit
+            </a>
+            
+            <!-- Download Dropdown -->
+            <div class="relative" x-data="{ open: false }">
+                <button @click="open = !open" class="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-lg font-semibold transition-all">
+                    <i class="fas fa-download"></i>
+                    Download
+                    <i class="fas fa-chevron-down text-sm"></i>
+                </button>
+                
+                <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-20">
+                    <a href="{% url 'download_docx' resume.pk %}" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-primary/5 hover:text-primary transition-colors">
+                        <i class="fas fa-file-word w-6 text-primary"></i>
+                        <div>
+                            <p class="font-medium">Word Document</p>
+                            <p class="text-xs text-gray-400">.docx format</p>
+                        </div>
+                    </a>
+                    
+                    <a href="{% url 'download_pdf' resume.pk %}" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-primary/5 hover:text-primary transition-colors">
+                        <i class="fas fa-file-pdf w-6 text-accent"></i>
+                        <div>
+                            <p class="font-medium">PDF Document</p>
+                            <p class="text-xs text-gray-400">.pdf format</p>
+                        </div>
+                    </a>
+                    
+                    {% if resume.has_cover_letter %}
+                    <div class="border-t border-gray-100 my-2"></div>
+                    <a href="{% url 'download_cover_docx' resume.pk %}" class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-primary/5 hover:text-primary transition-colors">
+                        <i class="fas fa-file-alt w-6 text-highlight"></i>
+                        <div>
+                            <p class="font-medium">Cover Letter</p>
+                            <p class="text-xs text-gray-400">.docx format</p>
+                        </div>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Resume Preview Card -->
+    <div class="bg-white shadow-xl rounded-2xl border border-gray-100 overflow-hidden">
+        <!-- Preview Header -->
+        <div class="px-10 py-6 bg-gradient-to-r from-primary/5 to-accent/5 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-eye text-primary"></i>
+                <span class="font-medium text-gray-600">Resume Preview</span>
+            </div>
+        </div>
+        
+        <!-- Resume Content -->
+        <div class="p-10">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-900 mb-2">{{ resume.json_data.name }}</h1>
+                <p class="text-xl text-primary mb-4">{{ resume.json_data.title }}</p>
+                
+                <div class="flex justify-center gap-4 text-sm text-gray-500">
+                    <span class="flex items-center gap-1">
+                        <i class="far fa-envelope"></i>
+                        {{ resume.json_data.contact.email }}
+                    </span>
+                    <span>•</span>
+                    <span class="flex items-center gap-1">
+                        <i class="fas fa-phone-alt"></i>
+                        {{ resume.json_data.contact.phone }}
+                    </span>
+                </div>
+                
+                <div class="flex justify-center gap-4 text-sm text-gray-500 mt-2">
+                    {% if resume.json_data.contact.linkedin %}
+                    <span class="flex items-center gap-1">
+                        <i class="fab fa-linkedin"></i>
+                        {{ resume.json_data.contact.linkedin }}
+                    </span>
+                    {% endif %}
+                    {% if resume.json_data.contact.github %}
+                    <span>•</span>
+                    <span class="flex items-center gap-1">
+                        <i class="fab fa-github"></i>
+                        {{ resume.json_data.contact.github }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Summary -->
+            <section class="mb-8">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-primary/20 flex items-center gap-2">
+                    <i class="fas fa-user-circle text-primary"></i>
+                    Professional Summary
+                </h2>
+                <p class="text-gray-600 leading-relaxed">{{ resume.json_data.summary }}</p>
+            </section>
+            
+            <!-- Experience -->
+            <section class="mb-8">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-primary/20 flex items-center gap-2">
+                    <i class="fas fa-briefcase text-primary"></i>
+                    Experience
+                </h2>
+                
+                {% for job in resume.json_data.experience %}
+                <div class="mb-6 last:mb-0">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h3 class="font-bold text-gray-800">{{ job.title }}</h3>
+                            <p class="text-primary">{{ job.company }}</p>
+                        </div>
+                        <span class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">{{ job.years }}</span>
+                    </div>
+                    
+                    <ul class="list-disc ml-5 space-y-2 text-gray-600">
+                        {% for point in job.achievements %}
+                        <li>{{ point }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endfor %}
+            </section>
+            
+            <!-- Education -->
+            <section class="mb-8">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-primary/20 flex items-center gap-2">
+                    <i class="fas fa-graduation-cap text-primary"></i>
+                    Education
+                </h2>
+                
+                {% for edu in resume.json_data.education %}
+                <div class="flex justify-between items-start mb-4 last:mb-0">
+                    <div>
+                        <h3 class="font-bold text-gray-800">{{ edu.degree }}</h3>
+                        <p class="text-gray-600">{{ edu.institution }}</p>
+                    </div>
+                    <span class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">{{ edu.years }}</span>
+                </div>
+                {% endfor %}
+            </section>
+            
+            <!-- Projects -->
+            {% if resume.json_data.projects %}
+            <section class="mb-8">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-primary/20 flex items-center gap-2">
+                    <i class="fas fa-code-branch text-primary"></i>
+                    Projects
+                </h2>
+                
+                {% for project in resume.json_data.projects %}
+                <div class="mb-6 last:mb-0">
+                    <h3 class="font-bold text-gray-800 mb-1">{{ project.name }}</h3>
+                    <p class="text-gray-600 mb-2">{{ project.description }}</p>
+                    
+                    {% if project.technologies %}
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        {% for tech in project.technologies %}
+                        <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if project.impact %}
+                    <p class="text-sm text-gray-500 italic">{{ project.impact }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </section>
+            {% endif %}
+            
+            <!-- Skills -->
+            <section>
+                <h2 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-primary/20 flex items-center gap-2">
+                    <i class="fas fa-code text-primary"></i>
+                    Skills
+                </h2>
+                
+                {% if resume.json_data.skills %}
+                    {% if resume.json_data.skills.0.keys %}
+                        {% for group in resume.json_data.skills %}
+                            {% for category, skill_list in group.items %}
+                            <div class="mb-4">
+                                <h3 class="font-semibold text-gray-700 mb-2">{{ category }}</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    {% for skill in skill_list %}
+                                    <span class="px-3 py-1.5 bg-primary/5 text-primary rounded-lg text-sm">{{ skill }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% endfor %}
+                    {% else %}
+                        <div class="flex flex-wrap gap-2">
+                            {% for skill in resume.json_data.skills %}
+                            <span class="px-3 py-1.5 bg-primary/5 text-primary rounded-lg text-sm">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </section>
+        </div>
+    </div>
+    
+    <!-- Cover Letter Section -->
+    {% if resume.has_cover_letter %}
+    <div class="bg-white shadow-xl rounded-2xl border border-gray-100 overflow-hidden mt-8">
+        <div class="px-10 py-6 bg-gradient-to-r from-highlight/5 to-accent/5 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-envelope text-highlight"></i>
+                <span class="font-medium text-gray-600">Cover Letter</span>
+            </div>
+        </div>
+        
+        <div class="p-10">
+            <div class="whitespace-pre-line text-gray-600 leading-relaxed font-serif">
+                {{ resume.cover_letter }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+{% endblock %}
+{% endblock %}
